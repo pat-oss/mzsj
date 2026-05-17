@@ -1,0 +1,126 @@
+/* ===== 全局样式 ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  background: linear-gradient(135deg, #0c1445 0%, #1a237e 30%, #0d47a1 60%, #01579b 100%);
+  color: #e0e0e0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* ===== 滚动条美化 ===== */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.05);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(64,158,255,0.4);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(64,158,255,0.6);
+}
+
+/* ===== 页面过渡动画 ===== */
+.fade-enter-active, .fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from, .fade-leave-to {
+  opacity: 0;
+}
+
+/* ===== 通用卡片样式 ===== */
+.glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== Element Plus 主题覆盖 ===== */
+.el-card {
+  background: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  color: #e0e0e0 !important;
+}
+
+.el-card__header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+}
+
+.el-breadcrumb__inner {
+  color: #90caf9 !important;
+}
+
+.el-breadcrumb__inner.is-link:hover {
+  color: #42a5f5 !important;
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #1565c0, #0d47a1) !important;
+  border: none !important;
+}
+
+.el-drawer {
+  background: linear-gradient(135deg, #0c1445 0%, #1a237e 100%) !important;
+}
+
+.el-table {
+  background: transparent !important;
+  color: #e0e0e0 !important;
+}
+
+.el-table th.el-table__cell {
+  background: rgba(255,255,255,0.05) !important;
+  color: #90caf9 !important;
+}
+
+.el-table tr {
+  background: transparent !important;
+}
+
+.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
+  background: rgba(64,158,255,0.1) !important;
+}
+
+.el-slider__bar {
+  background: linear-gradient(90deg, #42a5f5, #1565c0) !important;
+}
+
+.el-slider__button {
+  border-color: #42a5f5 !important;
+}
+
+.el-upload-dragger {
+  background: rgba(255,255,255,0.05) !important;
+  border-color: rgba(64,158,255,0.4) !important;
+}
+
+.el-dialog {
+  background: linear-gradient(135deg, #0c1445 0%, #1a237e 100%) !important;
+  border: 1px solid rgba(255,255,255,0.12) !important;
+  border-radius: 16px !important;
+}
+
+.el-dialog__title {
+  color: #fff !important;
+}
+
+.el-dialog__body {
+  color: #e0e0e0 !important;
+}

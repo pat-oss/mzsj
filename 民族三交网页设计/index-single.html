@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首都民族'三交'指数构建与示范效应研究</title>
+<link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/element-plus"></script>
+<script src="https://unpkg.com/@element-plus/icons-vue"></script>
+<script src="https://unpkg.com/echarts@5/dist/echarts.min.js"></script>
+<script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,#app{width:100%;height:100%;font-family:'Microsoft YaHei','PingFang SC',sans-serif;overflow-x:hidden}
+body{background:linear-gradient(135deg,#0c1445 0%,#1a237e 50%,#0d47a1 100%);min-height:100vh;color:#e0e0e0}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,0.05)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:3px}
+
+/* Header */
+.main-header{background:rgba(10,15,50,0.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(100,180,255,0.15);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.main-header h1{font-size:22px;background:linear-gradient(90deg,#64b5f6,#e0e0e0,#64b5f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;letter-spacing:2px}
+.header-actions{display:flex;gap:12px}
+
+/* Glass Card */
+.glass-card{background:rgba(255,255,255,0.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:24px;transition:all .3s}
+.glass-card:hover{background:rgba(255,255,255,0.1);border-color:rgba(100,180,255,0.3);box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+
+/* Page Container */
+.page-container{padding:24px;max-width:1600px;margin:0 auto}
+
+/* Home Page */
+.home-layout{display:grid;grid-template-columns:1fr 380px;gap:24px;min-height:calc(100vh - 80px)}
+.map-container{position:relative;min-height:600px}
+.map-container .glass-card{height:100%;min-height:600px;padding:16px}
+#mapChart{width:100%;height:100%;min-height:560px}
+.right-panel{display:flex;flex-direction:column;gap:16px;overflow-y:auto;max-height:calc(100vh - 100px)}
+.index-card{display:flex;align-items:center;gap:12px;padding:14px 18px}
+.index-card .city-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.index-card .city-info{flex:1}
+.index-card .city-name{font-size:15px;font-weight:600;color:#fff}
+.index-card .city-index{font-size:13px;color:rgba(255,255,255,0.6);margin-top:2px}
+.index-card .city-change{font-size:13px;font-weight:600}
+.change-up{color:#4caf50}
+.change-down{color:#f44336}
+
+/* Breadcrumb */
+.breadcrumb-bar{margin-bottom:20px;display:flex;align-items:center;gap:8px;font-size:14px}
+.breadcrumb-bar a{color:#64b5f6;cursor:pointer;text-decoration:none}
+.breadcrumb-bar a:hover{text-decoration:underline}
+.breadcrumb-bar span{color:rgba(255,255,255,0.5)}
+
+/* Detail Page */
+.detail-header{text-align:center;margin-bottom:24px}
+.detail-header h2{font-size:28px;color:#fff;font-weight:700;margin-bottom:8px}
+.total-index-compare{display:flex;justify-content:center;gap:40px;margin-top:16px}
+.total-box{text-align:center;padding:20px 40px}
+.total-box .year{font-size:14px;color:rgba(255,255,255,0.5);margin-bottom:8px}
+.total-box .value{font-size:42px;font-weight:700}
+.total-box .label{font-size:13px;color:rgba(255,255,255,0.4);margin-top:4px}
+.arrow-change{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+
+/* Indicator Cards Grid */
+.indicator-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.indicator-card{padding:18px}
+.indicator-card .ind-name{font-size:14px;color:rgba(255,255,255,0.7);margin-bottom:10px}
+.indicator-card .ind-values{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.indicator-card .ind-val{text-align:center}
+.indicator-card .ind-val .yr{font-size:11px;color:rgba(255,255,255,0.4)}
+.indicator-card .ind-val .num{font-size:20px;font-weight:700;color:#fff}
+.indicator-card .ind-meta{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,0.5)}
+
+/* Chart Grid */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.chart-box{min-height:380px}
+.chart-box h3{font-size:16px;color:#fff;margin-bottom:12px;padding-left:8px;border-left:3px solid #64b5f6}
+.chart-full{grid-column:1/-1}
+
+/* Custom Design Page */
+.custom-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.upload-zone{border:2px dashed rgba(100,180,255,0.3);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:20px}
+.upload-zone:hover{border-color:#64b5f6;background:rgba(100,180,255,0.05)}
+.manual-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.slider-item{margin-bottom:16px}
+.slider-item .slider-header{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.slider-item .slider-header .name{color:rgba(255,255,255,0.8)}
+.slider-item .slider-header .val{color:#64b5f6;font-weight:600}
+.slider-item .slider-detail{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px}
+.predict-result{text-align:center;padding:24px;margin:16px 0}
+.predict-result .big-num{font-size:48px;font-weight:700;background:linear-gradient(90deg,#64b5f6,#81c784);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.predict-result .compare{display:flex;justify-content:center;gap:32px;margin-top:12px;font-size:14px}
+.scene-list{margin-top:16px}
+.scene-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(255,255,255,0.04);border-radius:8px;margin-bottom:8px;font-size:13px}
+
+/* Buttons */
+.btn-back{position:fixed;bottom:24px;left:24px;z-index:99}
+.btn-custom{position:fixed;bottom:24px;right:24px;z-index:99}
+
+/* Data Table */
+.data-table-wrap{margin:16px 0;max-height:300px;overflow-y:auto}
+
+/* Responsive */
+@media(max-width:768px){
+  .home-layout{grid-template-columns:1fr}
+  .right-panel{max-height:none}
+  .indicator-grid{grid-template-columns:repeat(2,1fr)}
+  .custom-layout{grid-template-columns:1fr}
+  .chart-grid{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .indicator-grid{grid-template-columns:1fr}
+  .main-header h1{font-size:16px}
+  .total-index-compare{flex-direction:column;gap:16px}
+}
+
+/* Transition */
+.fade-enter-active,.fade-leave-active{transition:opacity .3s,transform .3s}
+.fade-enter-from,.fade-leave-to{opacity:0;transform:translateY(10px)}
+
+/* Element Plus Overrides */
+.el-button--primary{background:linear-gradient(135deg,#1565c0,#0d47a1)!important;border:none!important}
+.el-input__wrapper{background:rgba(255,255,255,0.08)!important;box-shadow:none!important;border:1px solid rgba(255,255,255,0.15)!important}
+.el-input__inner{color:#e0e0e0!important}
+.el-slider__runway{background:rgba(255,255,255,0.1)!important}
+.el-slider__bar{background:linear-gradient(90deg,#1e88e5,#64b5f6)!important}
+.el-table{background:transparent!important;color:#e0e0e0!important}
+.el-table th.el-table__cell{background:rgba(255,255,255,0.06)!important;color:#90caf9!important;border-bottom:1px solid rgba(255,255,255,0.1)!important}
+.el-table td.el-table__cell{border-bottom:1px solid rgba(255,255,255,0.05)!important}
+.el-table tr{background:transparent!important}
+.el-table--enable-row-hover .el-table__body tr:hover>td.el-table__cell{background:rgba(255,255,255,0.06)!important}
+.el-breadcrumb__inner{color:#64b5f6!important}
+.el-breadcrumb__separator{color:rgba(255,255,255,0.3)!important}
+.el-upload-dragger{background:rgba(255,255,255,0.04)!important;border-color:rgba(100,180,255,0.3)!important}
+.el-message-box{background:#1a237e!important;border:1px solid rgba(100,180,255,0.2)!important}
+/* 年份选择器 */
+.year-selector{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 16px;background:rgba(64,158,255,0.08);border-radius:8px;border:1px solid rgba(64,158,255,0.2)}
+.year-label{font-size:14px;color:#90caf9;font-weight:500}
+.el-radio-button__inner{background:rgba(13,71,161,0.5)!important;border-color:rgba(64,158,255,0.3)!important;color:#b0bec5!important}
+.el-radio-button__original-radio:checked+.el-radio-button__inner{background-color:#409eff!important;border-color:#409eff!important;color:#fff!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <header class="main-header">
+    <h1>首都民族'三交'指数构建与示范效应研究</h1>
+    <div class="header-actions">
+      <el-button v-if="currentPage!=='home'" type="primary" :icon="HomeFilled" @click="goHome" round>返回首页</el-button>
+      <el-button v-if="currentPage==='home'" type="primary" :icon="Edit" @click="goCustom" round>自定义设计</el-button>
+    </div>
+  </header>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <div v-if="currentPage==='home'" class="page-container">
+    <div class="home-layout">
+      <!-- Map -->
+      <div class="map-container">
+        <div class="glass-card">
+          <div id="mapChart"></div>
+        </div>
+      </div>
+      <!-- Right Panel -->
+      <div class="right-panel">
+        <div class="glass-card" style="padding:16px">
+          <h3 style="color:#fff;font-size:16px;margin-bottom:14px;text-align:center">城市综合指数对比 (2005 -> 2015)</h3>
+          <div v-for="city in cities" :key="city.name" class="index-card glass-card" style="padding:14px 18px;margin-bottom:10px;cursor:pointer" @click="goCityDetail(city.name)">
+            <div class="city-dot" :style="{background:city.color}"></div>
+            <div class="city-info">
+              <div class="city-name">{{city.name}}</div>
+              <div class="city-index">
+                2005: {{city.data[2005]['三交总指数']}} &rarr; 2015: {{city.data[2015]['三交总指数']}}
+              </div>
+            </div>
+            <div class="city-change" :class="getChangeClass(city.data[2005]['三交总指数'],city.data[2015]['三交总指数'])">
+              {{formatChange(city.data[2005]['三交总指数'],city.data[2015]['三交总指数'])}}
+            </div>
+          </div>
+        </div>
+        <div class="glass-card" style="padding:16px">
+          <h3 style="color:#fff;font-size:16px;margin-bottom:14px;text-align:center">AHP 权重分布</h3>
+          <div id="ahpChart" style="width:100%;height:260px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CITY DETAIL PAGE ==================== -->
+  <div v-if="currentPage==='detail'" class="page-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-bar">
+      <a @click="goHome">首页</a>
+      <span>/</span>
+      <span style="color:#fff">{{currentCity}}</span>
+    </div>
+
+    <!-- City Header -->
+    <div class="detail-header glass-card" style="margin-bottom:24px">
+      <h2>{{currentCity}} — 民族'三交'指数详情</h2>
+      <div class="total-index-compare">
+        <div class="total-box glass-card" style="padding:20px 40px">
+          <div class="year">2005年</div>
+          <div class="value" style="color:#42a5f5">{{cityData2005['三交总指数']}}</div>
+          <div class="label">三交总指数</div>
+        </div>
+        <div class="arrow-change">
+          <div :class="getChangeClass(cityData2005['三交总指数'],cityData2015['三交总指数'])">
+            {{formatChange(cityData2005['三交总指数'],cityData2015['三交总指数'])}}
+          </div>
+          <div style="font-size:28px;margin-top:4px" :class="getChangeClass(cityData2005['三交总指数'],cityData2015['三交总指数'])">
+            {{cityData2015['三交总指数']>=cityData2005['三交总指数']?'&#x2197;':'&#x2198;'}}
+          </div>
+        </div>
+        <div class="total-box glass-card" style="padding:20px 40px">
+          <div class="year">2015年</div>
+          <div class="value" style="color:#66bb6a">{{cityData2015['三交总指数']}}</div>
+          <div class="label">三交总指数</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicator Cards -->
+    <div class="indicator-grid">
+      <div v-for="ind in indicatorNames" :key="ind" class="indicator-card glass-card">
+        <div class="ind-name">{{ind}}</div>
+        <div class="ind-values">
+          <div class="ind-val">
+            <div class="yr">2005</div>
+            <div class="num">{{cityData2005[ind]}}</div>
+          </div>
+          <div class="ind-val">
+            <div class="yr">2015</div>
+            <div class="num" style="color:#66bb6a">{{cityData2015[ind]}}</div>
+          </div>
+        </div>
+        <div class="ind-meta">
+          <span>权重: {{ahpWeights[ind]}}</span>
+          <span :class="getChangeClass(cityData2005[ind],cityData2015[ind])">
+            {{formatChange(cityData2005[ind],cityData2015[ind])}}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      <div class="chart-box glass-card">
+        <h3>各指标对比 (2005 vs 2015)</h3>
+        <div id="barChart" style="width:100%;height:320px"></div>
+      </div>
+      <div class="chart-box glass-card">
+        <h3>维度雷达图 (交往 / 交流 / 交融)</h3>
+        <div id="radarChart" style="width:100%;height:320px"></div>
+      </div>
+      <div class="chart-box glass-card chart-full">
+        <h3>指标变化趋势 (2005 &rarr; 2015)</h3>
+        <div id="lineChart" style="width:100%;height:320px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM DESIGN PAGE ==================== -->
+  <div v-if="currentPage==='custom'" class="page-container">
+    <div class="breadcrumb-bar">
+      <a @click="goHome">首页</a>
+      <span>/</span>
+      <span style="color:#fff">自定义设计</span>
+    </div>
+    <div class="custom-layout">
+      <!-- Left: Input -->
+      <div>
+        <!-- File Upload -->
+        <div class="glass-card" style="margin-bottom:20px">
+          <h3 style="color:#fff;font-size:16px;margin-bottom:14px">数据文件上传</h3>
+          <div class="year-selector">
+            <span class="year-label">选择数据年份：</span>
+            <el-radio-group v-model="selectedYear" size="small">
+              <el-radio-button label="2005">2005年</el-radio-button>
+              <el-radio-button label="2015">2015年</el-radio-button>
+            </el-radio-group>
+          </div>
+          <el-upload
+            drag
+            :auto-upload="false"
+            :show-file-list="false"
+            accept=".xlsx,.csv"
+            :on-change="handleFileUpload"
+          >
+            <div style="padding:20px">
+              <el-icon :size="40" style="color:#64b5f6;margin-bottom:8px"><UploadFilled /></el-icon>
+              <div style="color:rgba(255,255,255,0.7)">拖拽或点击上传 .xlsx / .csv 文件</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px">文件需包含六个指标列</div>
+            </div>
+          </el-upload>
+          <div v-if="uploadedData" class="data-table-wrap">
+            <el-table :data="uploadedData.tableData" size="small" border stripe style="width:100%">
+              <el-table-column v-for="col in uploadedData.columns" :key="col" :prop="col" :label="col" align="center" />
+            </el-table>
+            <div style="text-align:center;margin-top:12px">
+              <el-button type="primary" size="small" @click="applyUploadedData">应用到预测面板</el-button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Input -->
+        <div class="glass-card">
+          <h3 style="color:#fff;font-size:16px;margin-bottom:14px">手动输入指标值</h3>
+          <div class="manual-inputs">
+            <div v-for="ind in indicatorNames" :key="ind">
+              <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:4px">{{ind}}</div>
+              <el-input v-model.number="manualInputs[ind]" :placeholder="'输入0-1的值'" size="small" type="number" step="0.0001" min="0" max="1" />
+            </div>
+          </div>
+          <el-button type="primary" style="width:100%;margin-top:12px" @click="applyManualInputs">计算并应用</el-button>
+        </div>
+      </div>
+
+      <!-- Right: Prediction Panel -->
+      <div>
+        <div class="glass-card">
+          <h3 style="color:#fff;font-size:16px;margin-bottom:14px">预测面板</h3>
+          <!-- Sliders -->
+          <div v-for="ind in indicatorNames" :key="ind" class="slider-item">
+            <div class="slider-header">
+              <span class="name">{{ind}}</span>
+              <span class="val">{{sliderValues[ind]}}</span>
+            </div>
+            <el-slider v-model="sliderValues[ind]" :min="0" :max="1" :step="0.0001" :show-tooltip="false" />
+            <div class="slider-detail">
+              <span>权重: {{ahpWeights[ind]}}</span>
+              <span>加权贡献: {{(sliderValues[ind]*ahpWeights[ind]).toFixed(4)}}</span>
+            </div>
+          </div>
+
+          <!-- Predict Result -->
+          <div class="predict-result glass-card" style="margin:20px 0">
+            <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:8px">预测总指数</div>
+            <div class="big-num">{{predictedTotalIndex}}</div>
+            <div class="compare">
+              <span>原始: {{originalTotalIndex}}</span>
+              <span :class="predictedTotalIndex>=originalTotalIndex?'change-up':'change-down'">
+                变化: {{predictedTotalIndex>=originalTotalIndex?'+':''}}{{(predictedTotalIndex-originalTotalIndex).toFixed(4)}}
+                ({{predictedTotalIndex>=originalTotalIndex?'+':''}}{{((predictedTotalIndex-originalTotalIndex)/originalTotalIndex*100).toFixed(2)}}%)
+              </span>
+            </div>
+          </div>
+
+          <!-- Predict Radar -->
+          <div id="predictRadar" style="width:100%;height:300px;margin-bottom:16px"></div>
+
+          <!-- Action Buttons -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+            <el-button @click="resetSliders" round>重置</el-button>
+            <el-button type="primary" @click="saveScene" round>保存场景</el-button>
+            <el-button type="success" @click="exportReport" round>导出报告</el-button>
+          </div>
+
+          <!-- Saved Scenes -->
+          <div v-if="savedScenes.length" class="scene-list">
+            <h4 style="color:#fff;font-size:14px;margin-bottom:10px">已保存场景</h4>
+            <div v-for="(scene,idx) in savedScenes" :key="idx" class="scene-item">
+              <span>{{scene.name}} — 总指数: {{scene.totalIndex}}</span>
+              <div>
+                <el-button size="small" type="primary" link @click="loadScene(idx)">加载</el-button>
+                <el-button size="small" type="danger" link @click="deleteScene(idx)">删除</el-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, reactive, computed, watch, onMounted, nextTick } = Vue;
+
+const app = createApp({
+  setup() {
+    // ========== DATA ==========
+    const ahpWeights = {
+      '跨民族婚姻率': 0.186635,
+      '居住空间融合度': 0.182911,
+      '社会整合度': 0.177360,
+      '社会互动频率': 0.161974,
+      '身份认同': 0.157381,
+      '语言与文化交流': 0.133740
+    };
+
+    const dimensionMap = {
+      '交往': ['跨民族婚姻率', '居住空间融合度', '社会互动频率'],
+      '交流': ['语言与文化交流', '身份认同'],
+      '交融': ['社会整合度']
+    };
+
+    const indicatorNames = ['跨民族婚姻率', '居住空间融合度', '社会整合度', '社会互动频率', '身份认同', '语言与文化交流'];
+
+    const cities = reactive([
+      {
+        name: '北京', coords: [116.46, 39.92], color: '#f44336',
+        data: {
+          2005: { '居住空间融合度': 0.0678, '社会互动频率': 0.0615, '语言与文化交流': 0.9543, '跨民族婚姻率': 0.0777, '身份认同': 0.9186, '社会整合度': 0.4506, '三交总指数': 0.3608 },
+          2015: { '居住空间融合度': 0.0904, '社会互动频率': 0.0729, '语言与文化交流': 0.9876, '跨民族婚姻率': 0.0826, '身份认同': 0.9492, '社会整合度': 0.3384, '三交总指数': 0.3929 }
+        }
+      },
+      {
+        name: '上海', coords: [121.48, 31.22], color: '#ff9800',
+        data: {
+          2005: { '居住空间融合度': 0.0157, '社会互动频率': 0.0198, '语言与文化交流': 0.9383, '跨民族婚姻率': 0.0089, '身份认同': 0.1289, '社会整合度': 0.9127, '三交总指数': 0.3154 },
+          2015: { '居住空间融合度': 0.0294, '社会互动频率': 0.0341, '语言与文化交流': 0.9773, '跨民族婚姻率': 0.0230, '身份认同': 0.9045, '社会整合度': 0.6081, '三交总指数': 0.3961 }
+        }
+      },
+      {
+        name: '成都', coords: [104.06, 30.67], color: '#4caf50',
+        data: {
+          2005: { '居住空间融合度': 0.0130, '社会互动频率': 0.0090, '语言与文化交流': 0.8841, '跨民族婚姻率': 0.0114, '身份认同': 0.1356, '社会整合度': 0.9670, '三交总指数': 0.3171 },
+          2015: { '居住空间融合度': 0.0180, '社会互动频率': 0.0119, '语言与文化交流': 0.9020, '跨民族婚姻率': 0.0103, '身份认同': 0.9178, '社会整合度': 0.3463, '三交总指数': 0.3336 }
+        }
+      }
+    ]);
+
+    // ========== NAVIGATION ==========
+    const currentPage = ref('home');
+    const currentCity = ref('');
+    const HomeFilled = ElementPlusIconsVue.HomeFilled;
+    const Edit = ElementPlusIconsVue.Edit;
+    const UploadFilled = ElementPlusIconsVue.UploadFilled;
+
+    function goHome() { currentPage.value = 'home'; currentCity.value = ''; nextTick(() => { initMap(); initAhpChart(); }); }
+    function goCityDetail(name) { currentPage.value = 'detail'; currentCity.value = name; nextTick(() => { initDetailCharts(); }); }
+    function goCustom() { currentPage.value = 'custom'; nextTick(() => { initPredictRadar(); }); }
+
+    // ========== COMPUTED ==========
+    const currentCityObj = computed(() => cities.find(c => c.name === currentCity.value));
+    const cityData2005 = computed(() => currentCityObj.value ? currentCityObj.value.data[2005] : {});
+    const cityData2015 = computed(() => currentCityObj.value ? currentCityObj.value.data[2015] : {});
+
+    // ========== HELPERS ==========
+    function calculateTotalIndex(indicators) {
+      let total = 0;
+      for (const key in ahpWeights) {
+        total += (indicators[key] || 0) * ahpWeights[key];
+      }
+      return total;
+    }
+
+    function calculateDimensionScore(indicators, dimName) {
+      const dims = dimensionMap[dimName];
+      if (!dims) return 0;
+      let totalWeight = 0;
+      let weightedSum = 0;
+      dims.forEach(d => {
+        weightedSum += (indicators[d] || 0) * ahpWeights[d];
+        totalWeight += ahpWeights[d];
+      });
+      return totalWeight > 0 ? weightedSum / totalWeight : 0;
+    }
+
+    function calculateChangeRate(oldVal, newVal) {
+      if (oldVal === 0) return newVal > 0 ? 100 : 0;
+      return ((newVal - oldVal) / oldVal) * 100;
+    }
+
+    function formatChange(oldVal, newVal) {
+      const rate = calculateChangeRate(oldVal, newVal);
+      return (rate >= 0 ? '+' : '') + rate.toFixed(2) + '%';
+    }
+
+    function getChangeClass(oldVal, newVal) {
+      return newVal >= oldVal ? 'change-up' : 'change-down';
+    }
+
+    // ========== 修正：toNumber 将空格字符串视为缺失值 ==========
+    function toNumber(val) {
+      if (val === null || val === undefined) return null;
+      // 如果是字符串，去除首尾空格后若为空，则视为缺失值
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (trimmed === '') return null;
+        const num = Number(trimmed);
+        return isNaN(num) ? null : num;
+      }
+      const num = Number(val);
+      return isNaN(num) ? null : num;
+    }
+
+    // ========== CALCULATION FUNCTIONS (从总代码.py移植，修正toNumber) ==========
+    const WEIGHTS = {
+      'residential_integration': 0.1829,
+      'social_interaction': 0.1620,
+      'language_culture': 0.1337,
+      'inter_marriage': 0.1866,
+      'identity': 0.1574,
+      'social_integration': 0.1774
+    };
+
+    function codeToSector(codeStr) {
+      if (codeStr === null || codeStr === undefined) return null;
+      try {
+        const num = parseInt(String(codeStr).trim(), 10);
+        if (isNaN(num) || num <= 0) return null;
+        
+        // 根据代码长度决定如何处理
+        let firstTwo;
+        if (num < 100) {
+          // 两位数代码，直接使用
+          firstTwo = num;
+        } else {
+          // 四位数代码，取前两位
+          const code = String(num).padStart(4, '0');
+          firstTwo = parseInt(code.substring(0, 2), 10);
+        }
+        
+        if (firstTwo >= 1 && firstTwo <= 5) return 'A';
+        else if (firstTwo >= 6 && firstTwo <= 12) return 'B';
+        else if (firstTwo >= 13 && firstTwo <= 43) return 'C';
+        else if (firstTwo >= 44 && firstTwo <= 46) return 'D';
+        else if (firstTwo >= 47 && firstTwo <= 50) return 'E';
+        else if (firstTwo >= 51 && firstTwo <= 52) return 'F';
+        else if (firstTwo >= 53 && firstTwo <= 60) return 'G';
+        else if (firstTwo >= 61 && firstTwo <= 62) return 'H';
+        else if (firstTwo >= 63 && firstTwo <= 65) return 'I';
+        else if (firstTwo >= 66 && firstTwo <= 69) return 'J';
+        else if (firstTwo === 70) return 'K';
+        else if (firstTwo >= 71 && firstTwo <= 72) return 'L';
+        else if (firstTwo >= 73 && firstTwo <= 75) return 'M';
+        else if (firstTwo >= 76 && firstTwo <= 78) return 'N';
+        else if (firstTwo >= 79 && firstTwo <= 81) return 'O';
+        else if (firstTwo === 82) return 'P';
+        else if (firstTwo >= 83 && firstTwo <= 84) return 'Q';
+        else if (firstTwo >= 85 && firstTwo <= 89) return 'R';
+        else if (firstTwo >= 90 && firstTwo <= 97) return 'S';
+        else if (firstTwo === 99) return 'T';
+        else return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function calcResidentialIntegration(df, year) {
+      let isHeadCol, ethCol;
+      if (year === 2005) {
+        isHeadCol = 'ren_code';
+        ethCol = 'r5';
+      } else {
+        isHeadCol = 'M33';
+        ethCol = 'M37';
+      }
+
+      if (!df[0] || !(isHeadCol in df[0]) || !(ethCol in df[0])) {
+        return { value: 0, available: false };
+      }
+
+      let householdId = 0;
+      const householdEthnicities = {};
+      df.forEach(row => {
+        const isHeadVal = toNumber(row[isHeadCol]);
+        const ethVal = toNumber(row[ethCol]);
+        const isHead = year === 2005 ? isHeadVal === 1 : isHeadVal === 0;
+        if (isHead) householdId++;
+        if (!householdEthnicities[householdId]) householdEthnicities[householdId] = new Set();
+        if (ethVal !== null) {
+          householdEthnicities[householdId].add(ethVal);
+        }
+      });
+
+      const totalHouseholds = Object.keys(householdEthnicities).length;
+      if (totalHouseholds === 0) return { value: 0, available: false };
+
+      let multiEthnic = 0;
+      for (const hhId in householdEthnicities) {
+        if (householdEthnicities[hhId].size > 1) multiEthnic++;
+      }
+
+      return { value: multiEthnic / totalHouseholds, available: true };
+    }
+
+    function findColumn(df, possibleNames) {
+      if (!df || !df[0]) return null;
+      const availableCols = Object.keys(df[0]);
+      
+      for (const name of possibleNames) {
+        if (!name) continue;
+        
+        // 精确匹配
+        if (availableCols.includes(name)) return name;
+        
+        // 忽略大小写匹配
+        const lowerName = name.toLowerCase();
+        const match = availableCols.find(col => col.toLowerCase() === lowerName);
+        if (match) return match;
+        
+        // 忽略空格匹配
+        const trimmedName = name.trim();
+        const match2 = availableCols.find(col => col.trim() === trimmedName);
+        if (match2) return match2;
+        
+        // 正则匹配（包含）
+        const regexMatch = availableCols.find(col => 
+          col.toLowerCase().includes(name.toLowerCase()) || 
+          name.toLowerCase().includes(col.toLowerCase())
+        );
+        if (regexMatch) return regexMatch;
+      }
+      return null;
+    }
+
+    function calcSocialInteraction(df, year) {
+      let industryCol, ethCol;
+      const possibleIndustryCols2005 = ['r20_02', 'r20_01', 'r20', 'R20_02', 'R20', '行业', '职业'];
+      const possibleEthCols2005 = ['r5', 'R5', '民族'];
+      const possibleIndustryCols2015 = ['M56', 'M56_01', '行业', '职业'];
+      const possibleEthCols2015 = ['M37', 'M37_01', '民族'];
+
+      if (year === 2005) {
+        industryCol = findColumn(df, possibleIndustryCols2005);
+        ethCol = findColumn(df, possibleEthCols2005);
+      } else {
+        industryCol = findColumn(df, possibleIndustryCols2015);
+        ethCol = findColumn(df, possibleEthCols2015);
+      }
+
+      console.log('=== 社会互动频率计算 ===');
+      console.log('年份:', year);
+      console.log('找到的行业代码列:', industryCol);
+      console.log('找到的民族列:', ethCol);
+      console.log('所有可用列:', df[0] ? Object.keys(df[0]) : '无数据');
+
+      if (!df[0] || !industryCol || !ethCol) {
+        console.log('缺少必要的列，返回0');
+        return { value: 0, available: false };
+      }
+
+      const workData = df.filter(row => {
+        const ind = toNumber(row[industryCol]);
+        const eth = toNumber(row[ethCol]);
+        return ind !== null && eth !== null;
+      });
+
+      console.log('有效工作数据行数:', workData.length);
+
+      if (workData.length === 0) {
+        console.log('没有有效工作数据，返回0');
+        return { value: 0, available: false };
+      }
+
+      const sampleCodes = workData.slice(0, 20).map(row => row[industryCol]);
+      console.log('行业代码示例:', sampleCodes);
+      
+      // 详细调试转换过程
+      console.log('=== 行业代码转换调试 ===');
+      workData.slice(0, 20).forEach((row, index) => {
+        const rawCode = row[industryCol];
+        const sector = codeToSector(rawCode);
+        console.log(`第${index+1}行: 原始值="${rawCode}" -> 门类="${sector}"`);
+      });
+
+      workData.forEach(row => {
+        row._sector = codeToSector(row[industryCol]);
+      });
+
+      const validWork = workData.filter(row => row._sector);
+      console.log('有效行业门类数据行数:', validWork.length);
+
+      if (validWork.length === 0) {
+        console.log('没有有效行业门类数据，返回0');
+        return { value: 0, available: false };
+      }
+
+      const sectorEthnicCount = {};
+      let totalCount = 0;
+      validWork.forEach(row => {
+        const sector = row._sector;
+        const eth = toNumber(row[ethCol]);
+        if (!sectorEthnicCount[sector]) sectorEthnicCount[sector] = {};
+        if (!sectorEthnicCount[sector][eth]) sectorEthnicCount[sector][eth] = 0;
+        sectorEthnicCount[sector][eth]++;
+        totalCount++;
+      });
+
+      console.log('行业-民族分布:', sectorEthnicCount);
+
+      const sectorTotals = {};
+      for (const sector in sectorEthnicCount) {
+        let sum = 0;
+        for (const eth in sectorEthnicCount[sector]) {
+          sum += sectorEthnicCount[sector][eth];
+        }
+        sectorTotals[sector] = sum;
+      }
+
+      let sumConcentration = 0;
+      for (const sector in sectorEthnicCount) {
+        let sumSq = 0;
+        for (const eth in sectorEthnicCount[sector]) {
+          const count = sectorEthnicCount[sector][eth];
+          sumSq += count * count;
+        }
+        sumConcentration += sumSq / sectorTotals[sector];
+      }
+
+      const avgConcentration = sumConcentration / totalCount;
+      const socialFreq = 1 - avgConcentration;
+      console.log('行业集中度:', avgConcentration);
+      console.log('社会互动频率:', socialFreq);
+
+      return { value: socialFreq, available: true };
+    }
+
+    function calcLanguageCulture(df, year) {
+      let ethCol, litCol, eduCol;
+      if (year === 2005) {
+        ethCol = 'r5';
+        litCol = 'r14';
+        eduCol = 'r17';
+      } else {
+        ethCol = 'M37';
+        litCol = 'M50';
+        eduCol = 'M51';
+      }
+
+      if (!df[0] || !(ethCol in df[0])) {
+        return { value: 0, available: false };
+      }
+
+      const minority = df.filter(row => {
+        const eth = toNumber(row[ethCol]);
+        return eth !== null && eth !== 1;
+      });
+
+      if (minority.length === 0) return { value: 0, available: false };
+
+      const qualified = minority.filter(row => {
+        const litVal = toNumber(row[litCol]);
+        const eduVal = toNumber(row[eduCol]);
+        const literate = litVal === 1;
+        const eduThreshold = year === 2005 ? 3 : 2;
+        const eduQualified = eduVal !== null && eduVal >= eduThreshold;
+        return literate && eduQualified;
+      });
+
+      return { value: qualified.length / minority.length, available: true };
+    }
+
+    function calcInterMarriage(df, year) {
+      let relCol, ethCol, idCol;
+      const possibleRelCols2005 = ['ren_code', 'REN_CODE', '关系', 'rel', 'REL'];
+      const possibleEthCols2005 = ['r5', 'R5', '民族', 'ethnic', 'ETHNIC'];
+      const possibleIdCols2005 = ['id', 'ID', '序号', 'serial', 'SERIAL'];
+      const possibleRelCols2015 = ['M33', 'M33_01', 'M33_02', '关系', 'rel', 'REL', 'r33'];
+      const possibleEthCols2015 = ['M37', 'M37_01', 'M37_02', '民族', 'ethnic', 'ETHNIC'];
+
+      if (year === 2005) {
+        relCol = findColumn(df, possibleRelCols2005);
+        ethCol = findColumn(df, possibleEthCols2005);
+        idCol = findColumn(df, possibleIdCols2005);
+      } else {
+        relCol = findColumn(df, possibleRelCols2015);
+        ethCol = findColumn(df, possibleEthCols2015);
+      }
+
+      console.log('=== 跨民族婚姻率计算 ===');
+      console.log('年份:', year);
+      console.log('关系列:', relCol);
+      console.log('民族列:', ethCol);
+      console.log('ID列:', idCol);
+      
+      // 显示可用列供调试
+      const allCols = df[0] ? Object.keys(df[0]) : [];
+      console.log('可用列:', allCols.slice(0, 30)); // 只显示前30个
+
+      if (!df[0] || !relCol || !ethCol) {
+        console.log('缺少必要的列，返回0');
+        return { value: 0, available: false };
+      }
+
+      if (year === 2005) {
+        // 2005年：使用id字段匹配户主和配偶
+        const heads = {};
+        const spouses = {};
+        
+        df.forEach(row => {
+          const relVal = toNumber(row[relCol]);
+          const ethVal = toNumber(row[ethCol]);
+          const idVal = String(row[idCol]);
+          
+          if (relVal === 1 && ethVal !== null && idVal) {
+            heads[idVal] = ethVal;
+          } else if (relVal === 2 && ethVal !== null && idVal) {
+            spouses[idVal] = ethVal;
+          }
+        });
+
+        console.log('户主数量:', Object.keys(heads).length);
+        console.log('配偶数量:', Object.keys(spouses).length);
+
+        let interCount = 0;
+        let totalPairs = 0;
+
+        for (const idVal in heads) {
+          if (spouses[idVal] !== undefined) {
+            if (heads[idVal] !== spouses[idVal]) interCount++;
+            totalPairs++;
+          }
+        }
+
+        console.log('有效夫妻对数:', totalPairs);
+        console.log('跨民族婚姻数:', interCount);
+
+        if (totalPairs === 0) return { value: 0, available: false };
+        return { value: interCount / totalPairs, available: true };
+      } else {
+        // 2015年：使用家庭ID
+        let householdId = 0;
+        const householdMembers = {};
+        let headCount = 0;
+        let spouseCount = 0;
+        
+        df.forEach(row => {
+          const relVal = toNumber(row[relCol]);
+          const ethVal = toNumber(row[ethCol]);
+          const isHead = relVal === 0;
+          if (isHead) {
+            householdId++;
+            headCount++;
+          }
+          if (relVal === 1) spouseCount++;
+          if (!householdMembers[householdId]) householdMembers[householdId] = [];
+          householdMembers[householdId].push({ rel: relVal, eth: ethVal });
+        });
+
+        console.log('2015年家庭数量:', householdId);
+        console.log('2015年户主数量:', headCount);
+        console.log('2015年配偶数量:', spouseCount);
+
+        let interCount = 0;
+        let totalPairs = 0;
+
+        for (const hhId in householdMembers) {
+          const members = householdMembers[hhId];
+          const head = members.find(m => m.rel === 0);
+          const spouse = members.find(m => m.rel === 1);
+
+          if (!head) console.log(`家庭${hhId}: 没有找到户主`);
+          if (!spouse) console.log(`家庭${hhId}: 没有找到配偶`);
+          
+          if (head && spouse && head.eth !== null && spouse.eth !== null) {
+            if (head.eth !== spouse.eth) interCount++;
+            totalPairs++;
+          }
+        }
+
+        console.log('2015年有效夫妻对数:', totalPairs);
+        console.log('2015年跨民族婚姻数:', interCount);
+
+        if (totalPairs === 0) return { value: 0, available: false };
+        return { value: interCount / totalPairs, available: true };
+      }
+    }
+
+    function calcIdentity(df, year) {
+      let relCol, ethCol, ageCol;
+      const possibleRelCols2005 = ['ren_code', 'REN_CODE', '关系'];
+      const possibleEthCols2005 = ['r5', 'R5', '民族'];
+      const possibleAgeCols2005 = ['age', 'AGE', '年龄'];
+      const possibleRelCols2015 = ['M33', 'M33_01', '关系'];
+      const possibleEthCols2015 = ['M37', 'M37_01', '民族'];
+      const possibleAgeCols2015 = ['M4', 'M4_01', '年龄'];
+
+      if (year === 2005) {
+        relCol = findColumn(df, possibleRelCols2005);
+        ethCol = findColumn(df, possibleEthCols2005);
+        ageCol = findColumn(df, possibleAgeCols2005);
+      } else {
+        relCol = findColumn(df, possibleRelCols2015);
+        ethCol = findColumn(df, possibleEthCols2015);
+        ageCol = findColumn(df, possibleAgeCols2015);
+      }
+
+      console.log('=== 身份认同计算 ===');
+      console.log('年份:', year);
+      console.log('关系列:', relCol);
+      console.log('民族列:', ethCol);
+      console.log('年龄列:', ageCol);
+
+      if (!df[0] || !relCol || !ethCol) {
+        console.log('缺少必要的列，返回0');
+        return { value: 0, available: false };
+      }
+
+      if (year === 2005) {
+        // 2005年：构造家庭ID，只与自己家庭的户主比较
+        let householdId = 0;
+        const heads = {};
+        
+        // 第一遍：构造家庭ID并记录户主信息
+        df.forEach(row => {
+          const relVal = toNumber(row[relCol]);
+          const isHead = relVal === 1;
+          if (isHead) householdId++;
+          
+          if (isHead) {
+            heads[householdId] = {
+              ethnic: toNumber(row[ethCol]),
+              age: toNumber(row[ageCol])
+            };
+          }
+        });
+
+        console.log('2005年家庭数量:', householdId);
+
+        let sameCount = 0;
+        let totalPairs = 0;
+
+        // 第二遍：遍历所有成员，与自己家庭的户主比较
+        householdId = 0;
+        df.forEach(row => {
+          const relVal = toNumber(row[relCol]);
+          const isHead = relVal === 1;
+          if (isHead) householdId++;
+          
+          // 跳过户主
+          if (relVal === 1) return;
+
+          const ethVal = toNumber(row[ethCol]);
+          const ageVal = toNumber(row[ageCol]);
+          if (ethVal === null || ageVal === null) return;
+
+          // 获取自己家庭的户主信息
+          const head = heads[householdId];
+          if (!head || head.age === null) return;
+
+          const ageDiff = head.age - ageVal;
+          if (ageDiff >= 15 && ageDiff <= 50) {
+            if (ethVal === head.ethnic) sameCount++;
+            totalPairs++;
+          }
+        });
+
+        console.log('2005年有效配对数:', totalPairs);
+        console.log('2005年同民族配对数:', sameCount);
+
+        if (totalPairs === 0) return { value: 0, available: false };
+        return { value: sameCount / totalPairs, available: true };
+      } else {
+        // 2015年：直接使用M33=2为子女
+        let householdId = 0;
+        const householdHeads = {};
+
+        df.forEach(row => {
+          const relVal = toNumber(row[relCol]);
+          const isHead = relVal === 0;
+          if (isHead) {
+            householdId++;
+            householdHeads[householdId] = toNumber(row[ethCol]);
+          }
+        });
+
+        let sameCount = 0;
+        let totalPairs = 0;
+
+        householdId = 0;
+        df.forEach(row => {
+          const relVal = toNumber(row[relCol]);
+          const isHead = relVal === 0;
+          if (isHead) householdId++;
+          
+          if (relVal === 2) {
+            const childEth = toNumber(row[ethCol]);
+            const headEth = householdHeads[householdId];
+            if (childEth !== null && headEth !== null) {
+              if (childEth === headEth) sameCount++;
+              totalPairs++;
+            }
+          }
+        });
+
+        console.log('2015年家庭数量:', Object.keys(householdHeads).length);
+        console.log('2015年有效配对数:', totalPairs);
+        console.log('2015年同民族配对数:', sameCount);
+
+        if (totalPairs === 0) return { value: 0, available: false };
+        return { value: sameCount / totalPairs, available: true };
+      }
+    }
+
+    function calcDiversityIndex(df, year, fieldName, ethCol) {
+      if (!ethCol) {
+        // 如果没有传入民族列，尝试动态查找
+        const possibleEthCols = year === 2005 ? ['r5', 'R5', '民族'] : ['M37', 'M37_01', '民族'];
+        ethCol = findColumn(df, possibleEthCols);
+      }
+      
+      const hanCode = 1;
+
+      console.log('=== 差异指数计算 ===');
+      console.log('年份:', year);
+      console.log('字段名:', fieldName);
+      console.log('民族列:', ethCol);
+
+      if (!df[0] || !ethCol || !(fieldName in df[0])) {
+        console.log('缺少必要的列');
+        return { value: 0, available: false };
+      }
+
+      const minority = df.filter(row => {
+        const eth = toNumber(row[ethCol]);
+        return eth !== null && eth !== hanCode;
+      });
+
+      const han = df.filter(row => {
+        const eth = toNumber(row[ethCol]);
+        return eth === hanCode;
+      });
+
+      const minorityValid = minority.filter(row => toNumber(row[fieldName]) !== null);
+      const hanValid = han.filter(row => toNumber(row[fieldName]) !== null);
+
+      if (minorityValid.length === 0 || hanValid.length === 0) {
+        console.log('少数民族或汉族有效数据为空');
+        return { value: 0, available: false };
+      }
+
+      const minorityDist = {};
+      const hanDist = {};
+
+      minorityValid.forEach(row => {
+        const val = toNumber(row[fieldName]);
+        minorityDist[val] = (minorityDist[val] || 0) + 1;
+      });
+
+      hanValid.forEach(row => {
+        const val = toNumber(row[fieldName]);
+        hanDist[val] = (hanDist[val] || 0) + 1;
+      });
+
+      const allCats = new Set([...Object.keys(minorityDist).map(Number), ...Object.keys(hanDist).map(Number)]);
+      let d = 0;
+
+      allCats.forEach(cat => {
+        const pMin = (minorityDist[cat] || 0) / minorityValid.length;
+        const pHan = (hanDist[cat] || 0) / hanValid.length;
+        d += 0.5 * Math.abs(pMin - pHan);
+      });
+
+      return { value: d, available: true };
+    }
+
+    function calcSocialIntegration(df, year) {
+      let ethCol, resCol, resCol2, eduCol, occCol;
+      const possibleCols2005 = {
+        eth: ['r5', 'R5', '民族'],
+        res: ['r14', 'R14', '居住'],
+        res2: ['r150', 'R150', '居住时间'],
+        edu: ['r17', 'R17', '教育'],
+        occ: ['r20_02', 'r20_01', 'r20', 'R20_02', '职业', '行业']
+      };
+      const possibleCols2015 = {
+        eth: ['M37', 'M37_01', '民族'],
+        res: ['M42', 'M42_01', '居住'],
+        res2: [null],
+        edu: ['M51', 'M51_01', '教育'],
+        occ: ['M56', 'M56_01', '职业', '行业']
+      };
+
+      if (year === 2005) {
+        ethCol = findColumn(df, possibleCols2005.eth);
+        resCol = findColumn(df, possibleCols2005.res);
+        resCol2 = findColumn(df, possibleCols2005.res2);
+        eduCol = findColumn(df, possibleCols2005.edu);
+        occCol = findColumn(df, possibleCols2005.occ);
+      } else {
+        ethCol = findColumn(df, possibleCols2015.eth);
+        resCol = findColumn(df, possibleCols2015.res);
+        resCol2 = null;
+        eduCol = findColumn(df, possibleCols2015.edu);
+        occCol = findColumn(df, possibleCols2015.occ);
+      }
+
+      console.log('=== 社会整合度计算 ===');
+      console.log('年份:', year);
+      console.log('民族列:', ethCol);
+      console.log('居住列:', resCol);
+      console.log('居住列2:', resCol2);
+      console.log('教育列:', eduCol);
+      console.log('职业列:', occCol);
+
+      if (!df[0] || !ethCol || !resCol || !eduCol || !occCol) {
+        console.log('缺少必要的列');
+        return { value: 0, subIndicators: {}, available: false };
+      }
+
+      const minority = df.filter(row => {
+        const eth = toNumber(row[ethCol]);
+        return eth !== null && eth !== 1;
+      });
+
+      console.log('少数民族人数:', minority.length);
+
+      let longTermRatio = 0;
+
+      if (minority.length > 0) {
+        if (year === 2005 && resCol2) {
+          const sampleRes = minority.slice(0, 10).map(row => ({ r14: row[resCol], r150: row[resCol2] }));
+          console.log('居住状态示例:', sampleRes);
+
+          const longTermMinority = minority.filter(row => {
+            const resVal = toNumber(row[resCol]);
+            const res2Val = toNumber(row[resCol2]);
+            return resVal === 1 && res2Val === 1;
+          });
+          console.log('长期居住少数民族人数:', longTermMinority.length);
+          longTermRatio = longTermMinority.length / minority.length;
+        } else if (year === 2005 && !resCol2) {
+          console.log('缺少r150列，长期居住比例设为0');
+          longTermRatio = 0;
+        } else {
+          const longTermCodes = [4, 5, 6, 7, 8];
+          const validMinority = minority.filter(row => {
+            const resVal = toNumber(row[resCol]);
+            return resVal !== null;
+          });
+          const longTerm = validMinority.filter(row => {
+            const resVal = toNumber(row[resCol]);
+            return longTermCodes.includes(resVal);
+          });
+          longTermRatio = validMinority.length > 0 ? longTerm.length / validMinority.length : 0;
+        }
+      }
+
+      console.log('长期居住比例:', longTermRatio);
+
+      const eduDivResult = calcDiversityIndex(df, year, eduCol);
+      const occDivResult = calcDiversityIndex(df, year, occCol);
+
+      const eduDiv = eduDivResult.available ? eduDivResult.value : 0;
+      const occDiv = occDivResult.available ? occDivResult.value : 0;
+
+      const eduIntegration = 1 - eduDiv;
+      const occIntegration = 1 - occDiv;
+
+      const score = 0.3 * longTermRatio + 0.35 * eduIntegration + 0.35 * occIntegration;
+
+      return {
+        value: score,
+        subIndicators: {
+          '长期居住比例': longTermRatio,
+          '教育差异系数': eduDiv,
+          '职业差异指数': occDiv
+        },
+        available: true
+      };
+    }
+
+    function calculateAllIndicators(df, year) {
+      const resInteg = calcResidentialIntegration(df, year);
+      const socInteract = calcSocialInteraction(df, year);
+      const langCulture = calcLanguageCulture(df, year);
+      const marriage = calcInterMarriage(df, year);
+      const identity = calcIdentity(df, year);
+      const socInteg = calcSocialIntegration(df, year);
+
+      const indicators = {
+        '居住空间融合度': resInteg.available ? resInteg.value : 0,
+        '社会互动频率': socInteract.available ? socInteract.value : 0,
+        '语言与文化交流': langCulture.available ? langCulture.value : 0,
+        '跨民族婚姻率': marriage.available ? marriage.value : 0,
+        '身份认同': identity.available ? identity.value : 0,
+        '社会整合度': socInteg.available ? socInteg.value : 0
+      };
+
+      const finalScore =
+        WEIGHTS.residential_integration * indicators['居住空间融合度'] +
+        WEIGHTS.social_interaction * indicators['社会互动频率'] +
+        WEIGHTS.language_culture * indicators['语言与文化交流'] +
+        WEIGHTS.inter_marriage * indicators['跨民族婚姻率'] +
+        WEIGHTS.identity * indicators['身份认同'] +
+        WEIGHTS.social_integration * indicators['社会整合度'];
+
+      return {
+        indicators,
+        totalIndex: finalScore,
+        details: {
+          '居住空间融合度': { raw: indicators['居住空间融合度'] },
+          '社会互动频率': { raw: indicators['社会互动频率'] },
+          '语言与文化交流': { raw: indicators['语言与文化交流'] },
+          '跨民族婚姻率': { raw: indicators['跨民族婚姻率'] },
+          '身份认同': { raw: indicators['身份认同'] },
+          '社会整合度': { raw: indicators['社会整合度'], subIndicators: socInteg.subIndicators }
+        }
+      };
+    }
+
+    // ========== MAP CHART ==========
+    let mapChartInstance = null;
+    async function initMap() {
+      const dom = document.getElementById('mapChart');
+      if (!dom) return;
+      if (mapChartInstance) mapChartInstance.dispose();
+      mapChartInstance = echarts.init(dom);
+
+      try {
+        const resp = await fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json');
+        const geoJson = await resp.json();
+        echarts.registerMap('china', geoJson);
+
+        const scatterData = cities.map(c => ({
+          name: c.name,
+          value: [...c.coords, c.data[2015]['三交总指数']],
+          itemStyle: { color: c.color }
+        }));
+
+        mapChartInstance.setOption({
+          tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(10,15,50,0.9)',
+            borderColor: 'rgba(100,180,255,0.3)',
+            textStyle: { color: '#e0e0e0' },
+            formatter: function(params) {
+              if (params.seriesType === 'effectScatter') {
+                const city = cities.find(c => c.name === params.name);
+                if (!city) return params.name;
+                return '<b>' + city.name + '</b><br/>' +
+                  '2005 总指数: ' + city.data[2005]['三交总指数'] + '<br/>' +
+                  '2015 总指数: ' + city.data[2015]['三交总指数'] + '<br/>' +
+                  '变化率: ' + formatChange(city.data[2005]['三交总指数'], city.data[2015]['三交总指数']);
+              }
+              return params.name;
+            }
+          },
+          geo: {
+            map: 'china',
+            roam: true,
+            zoom: 1.2,
+            label: { show: false },
+            itemStyle: {
+              areaColor: 'rgba(20,30,80,0.6)',
+              borderColor: 'rgba(100,180,255,0.25)',
+              borderWidth: 1
+            },
+            emphasis: {
+              itemStyle: {
+                areaColor: 'rgba(30,60,120,0.8)',
+                borderColor: '#64b5f6',
+                borderWidth: 2
+              },
+              label: { show: true, color: '#fff' }
+            }
+          },
+          series: [{
+            type: 'effectScatter',
+            coordinateSystem: 'geo',
+            data: scatterData,
+            symbolSize: function(val) { return Math.max(12, val[2] * 50); },
+            showEffectOn: 'render',
+            rippleEffect: { brushType: 'stroke', scale: 4 },
+            label: {
+              show: true,
+              formatter: '{b}',
+              position: 'right',
+              color: '#fff',
+              fontSize: 14,
+              fontWeight: 'bold'
+            },
+            itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.5)' }
+          }]
+        });
+
+        mapChartInstance.on('click', function(params) {
+          if (params.componentType === 'series') {
+            goCityDetail(params.name);
+          }
+        });
+      } catch (e) {
+        console.error('Map load error:', e);
+        dom.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:rgba(255,255,255,0.5)">地图加载失败，请检查网络连接</div>';
+      }
+
+      window.addEventListener('resize', () => { if (mapChartInstance) mapChartInstance.resize(); });
+    }
+
+    // ========== AHP CHART ==========
+    let ahpChartInstance = null;
+    function initAhpChart() {
+      const dom = document.getElementById('ahpChart');
+      if (!dom) return;
+      if (ahpChartInstance) ahpChartInstance.dispose();
+      ahpChartInstance = echarts.init(dom);
+
+      const sorted = Object.entries(ahpWeights).sort((a, b) => b[1] - a[1]);
+      ahpChartInstance.setOption({
+        grid: { left: 120, right: 40, top: 10, bottom: 20 },
+        xAxis: { type: 'value', max: 0.22, axisLabel: { color: 'rgba(255,255,255,0.5)', fontSize: 11 }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }, axisLine: { show: false } },
+        yAxis: { type: 'category', data: sorted.map(s => s[0]), axisLabel: { color: 'rgba(255,255,255,0.8)', fontSize: 11 }, axisLine: { show: false }, axisTick: { show: false } },
+        series: [{
+          type: 'bar',
+          data: sorted.map(s => ({
+            value: s[1],
+            itemStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: '#1565c0' },
+                { offset: 1, color: '#42a5f5' }
+              ]),
+              borderRadius: [0, 4, 4, 0]
+            }
+          })),
+          barWidth: 16,
+          label: { show: true, position: 'right', color: '#90caf9', fontSize: 11, formatter: '{c}' }
+        }],
+        tooltip: {
+          backgroundColor: 'rgba(10,15,50,0.9)',
+          borderColor: 'rgba(100,180,255,0.3)',
+          textStyle: { color: '#e0e0e0' }
+        }
+      });
+      window.addEventListener('resize', () => { if (ahpChartInstance) ahpChartInstance.resize(); });
+    }
+
+    // ========== DETAIL CHARTS ==========
+    let barChartInstance = null, radarChartInstance = null, lineChartInstance = null;
+
+    function initDetailCharts() {
+      initBarChart();
+      initRadarChart();
+      initLineChart();
+    }
+
+    function initBarChart() {
+      const dom = document.getElementById('barChart');
+      if (!dom) return;
+      if (barChartInstance) barChartInstance.dispose();
+      barChartInstance = echarts.init(dom);
+
+      barChartInstance.setOption({
+        tooltip: { trigger: 'axis', backgroundColor: 'rgba(10,15,50,0.9)', borderColor: 'rgba(100,180,255,0.3)', textStyle: { color: '#e0e0e0' } },
+        legend: { data: ['2005', '2015'], textStyle: { color: '#e0e0e0' }, top: 0 },
+        grid: { left: 20, right: 20, bottom: 10, top: 40, containLabel: true },
+        xAxis: { type: 'category', data: indicatorNames, axisLabel: { color: 'rgba(255,255,255,0.6)', fontSize: 10, rotate: 20 }, axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } } },
+        yAxis: { type: 'value', axisLabel: { color: 'rgba(255,255,255,0.5)' }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } } },
+        series: [
+          {
+            name: '2005', type: 'bar', data: indicatorNames.map(n => cityData2005.value[n]),
+            itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#42a5f5' }, { offset: 1, color: '#1565c0' }]), borderRadius: [4, 4, 0, 0] },
+            barGap: '10%'
+          },
+          {
+            name: '2015', type: 'bar', data: indicatorNames.map(n => cityData2015.value[n]),
+            itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#66bb6a' }, { offset: 1, color: '#2e7d32' }]), borderRadius: [4, 4, 0, 0] }
+          }
+        ]
+      });
+      window.addEventListener('resize', () => { if (barChartInstance) barChartInstance.resize(); });
+    }
+
+    function initRadarChart() {
+      const dom = document.getElementById('radarChart');
+      if (!dom) return;
+      if (radarChartInstance) radarChartInstance.dispose();
+      radarChartInstance = echarts.init(dom);
+
+      const dimNames = ['交往', '交流', '交融'];
+      const data2005 = dimNames.map(d => calculateDimensionScore(cityData2005.value, d));
+      const data2015 = dimNames.map(d => calculateDimensionScore(cityData2015.value, d));
+
+      radarChartInstance.setOption({
+        tooltip: { backgroundColor: 'rgba(10,15,50,0.9)', borderColor: 'rgba(100,180,255,0.3)', textStyle: { color: '#e0e0e0' } },
+        legend: { data: ['2005', '2015'], textStyle: { color: '#e0e0e0' }, top: 0 },
+        radar: {
+          indicator: dimNames.map(d => ({ name: d, max: 1 })),
+          shape: 'polygon',
+          splitNumber: 4,
+          axisName: { color: '#90caf9', fontSize: 13 },
+          splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+          splitArea: { areaStyle: { color: ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.04)'] } },
+          axisLine: { lineStyle: { color: 'rgba(255,255,255,0.15)' } }
+        },
+        series: [{
+          type: 'radar',
+          data: [
+            { value: data2005, name: '2005', areaStyle: { color: 'rgba(66,165,245,0.2)' }, lineStyle: { color: '#42a5f5' }, itemStyle: { color: '#42a5f5' } },
+            { value: data2015, name: '2015', areaStyle: { color: 'rgba(102,187,106,0.2)' }, lineStyle: { color: '#66bb6a' }, itemStyle: { color: '#66bb6a' } }
+          ]
+        }]
+      });
+      window.addEventListener('resize', () => { if (radarChartInstance) radarChartInstance.resize(); });
+    }
+
+    function initLineChart() {
+      const dom = document.getElementById('lineChart');
+      if (!dom) return;
+      if (lineChartInstance) lineChartInstance.dispose();
+      lineChartInstance = echarts.init(dom);
+
+      const colors = ['#f44336', '#ff9800', '#4caf50', '#2196f3', '#9c27b0', '#00bcd4'];
+      lineChartInstance.setOption({
+        tooltip: { trigger: 'axis', backgroundColor: 'rgba(10,15,50,0.9)', borderColor: 'rgba(100,180,255,0.3)', textStyle: { color: '#e0e0e0' } },
+        legend: { data: indicatorNames, textStyle: { color: '#e0e0e0', fontSize: 11 }, top: 0, type: 'scroll' },
+        grid: { left: 20, right: 30, bottom: 10, top: 50, containLabel: true },
+        xAxis: { type: 'category', data: ['2005', '2015'], axisLabel: { color: 'rgba(255,255,255,0.6)' }, axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } } },
+        yAxis: { type: 'value', axisLabel: { color: 'rgba(255,255,255,0.5)' }, splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } } },
+        series: indicatorNames.map((name, i) => ({
+          name, type: 'line',
+          data: [cityData2005.value[name], cityData2015.value[name]],
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 8,
+          lineStyle: { width: 2, color: colors[i] },
+          itemStyle: { color: colors[i] },
+          areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: colors[i] + '30' }, { offset: 1, color: colors[i] + '05' }]) }
+        }))
+      });
+      window.addEventListener('resize', () => { if (lineChartInstance) lineChartInstance.resize(); });
+    }
+
+    // ========== CUSTOM DESIGN ==========
+    const sliderValues = reactive({
+      '跨民族婚姻率': 0.05,
+      '居住空间融合度': 0.05,
+      '社会整合度': 0.50,
+      '社会互动频率': 0.05,
+      '身份认同': 0.50,
+      '语言与文化交流': 0.90
+    });
+
+    const manualInputs = reactive({
+      '跨民族婚姻率': null,
+      '居住空间融合度': null,
+      '社会整合度': null,
+      '社会互动频率': null,
+      '身份认同': null,
+      '语言与文化交流': null
+    });
+
+    const uploadedData = ref(null);
+    const selectedYear = ref('2015');
+    const savedScenes = reactive([]);
+
+    const predictedTotalIndex = computed(() => calculateTotalIndex(sliderValues));
+    const originalTotalIndex = computed(() => {
+      // Use Beijing 2015 as baseline
+      return cities[0].data[2015]['三交总指数'];
+    });
+
+    function applyUploadedData() {
+      if (!uploadedData.value || !uploadedData.value.indicators) return;
+      const ind = uploadedData.value.indicators;
+      indicatorNames.forEach(name => {
+        if (ind[name] !== undefined) sliderValues[name] = Math.min(1, Math.max(0, Number(ind[name])));
+      });
+      nextTick(() => updatePredictRadar());
+      ElementPlus.ElMessage.success('已将上传数据应用到预测面板');
+    }
+
+    function applyManualInputs() {
+      let hasValue = false;
+      indicatorNames.forEach(name => {
+        if (manualInputs[name] !== null && manualInputs[name] !== '') {
+          sliderValues[name] = Math.min(1, Math.max(0, Number(manualInputs[name])));
+          hasValue = true;
+        }
+      });
+      if (!hasValue) {
+        ElementPlus.ElMessage.warning('请至少输入一个指标值');
+        return;
+      }
+      nextTick(() => updatePredictRadar());
+      ElementPlus.ElMessage.success('已将手动输入应用到预测面板');
+    }
+
+    function handleFileUpload(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true, cellNF: true, cellHTML: false });
+          const sheetName = workbook.SheetNames[0];
+          const sheet = workbook.Sheets[sheetName];
+          
+          console.log('=== Sheet 信息 ===');
+          console.log('Sheet名称:', sheetName);
+          console.log('Sheet范围:', sheet['!ref']);
+          console.log('Sheet单元格数量:', Object.keys(sheet).filter(key => !key.startsWith('!')).length);
+          
+          // 使用更全面的转换选项
+          const json = XLSX.utils.sheet_to_json(sheet, { 
+            header: 1, 
+            defval: null, 
+            raw: false,
+            dateNF: 'yyyy-mm-dd',
+            range: sheet['!ref']
+          });
+          
+          console.log('=== 原始数据行数:', json.length);
+          
+          if (json.length === 0) {
+            ElementPlus.ElMessage.error('文件为空');
+            return;
+          }
+          
+          // 手动转换第一行为表头
+          const headers = json[0] || [];
+          console.log('=== 表头信息 ===');
+          console.log('表头数量:', headers.length);
+          console.log('表头内容:', headers);
+          
+          // 检查表头中是否包含r20_02
+          const r20Index = headers.findIndex(h => 
+            h === 'r20_02' || 
+            String(h).toLowerCase() === 'r20_02' || 
+            String(h).toLowerCase().includes('20')
+          );
+          console.log('r20_02在表头中的位置:', r20Index);
+          
+          // 转换为对象数组
+          const dataRows = json.slice(1);
+          const convertedData = dataRows.map(row => {
+            const obj = {};
+            headers.forEach((header, index) => {
+              if (header !== null && header !== undefined && header !== '') {
+                obj[String(header)] = row[index];
+              }
+            });
+            return obj;
+          });
+          
+          console.log('=== 转换后的数据 ===');
+          console.log('数据行数:', convertedData.length);
+          
+          const allCols = Object.keys(convertedData[0] || {});
+          console.log('总列数:', allCols.length);
+          console.log('所有列名:', allCols);
+          
+          // 检查是否有包含特定数字的列
+          const colsWith20 = allCols.filter(col => col.includes('20'));
+          const colsWith21 = allCols.filter(col => col.includes('21'));
+          const colsWith22 = allCols.filter(col => col.includes('22'));
+          const colsWith23 = allCols.filter(col => col.includes('23'));
+          const colsWith24 = allCols.filter(col => col.includes('24'));
+          console.log('包含20的列:', colsWith20);
+          console.log('包含21的列:', colsWith21);
+          console.log('包含22的列:', colsWith22);
+          console.log('包含23的列:', colsWith23);
+          console.log('包含24的列:', colsWith24);
+
+          const year = parseInt(selectedYear.value);
+          console.log('选择的年份:', year);
+
+          const result = calculateAllIndicators(convertedData, year);
+
+          console.log('=== 计算结果 ===');
+          console.log('各指标:', result.indicators);
+          console.log('总指数:', result.totalIndex);
+
+          const tableData = [];
+          for (let i = 0; i < indicatorNames.length; i++) {
+            const name = indicatorNames[i];
+            tableData.push({
+              _index: i + 1,
+              '指标名称': name,
+              '计算值': (result.indicators[name] || 0).toFixed(4),
+              '权重': ((ahpWeights[name] || 0) * 100).toFixed(2) + '%',
+              '加权贡献': ((result.indicators[name] || 0) * (ahpWeights[name] || 0)).toFixed(4)
+            });
+          }
+
+          uploadedData.value = {
+            columns: ['序号', '指标名称', '计算值', '权重', '加权贡献'],
+            tableData,
+            indicators: result.indicators,
+            totalIndex: result.totalIndex
+          };
+          ElementPlus.ElMessage.success('文件解析成功！');
+        } catch (err) {
+          console.error(err);
+          ElementPlus.ElMessage.error('文件解析失败：' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file.raw);
+    }
+
+    function resetSliders() {
+      indicatorNames.forEach(name => { sliderValues[name] = 0.5; });
+      nextTick(() => updatePredictRadar());
+      ElementPlus.ElMessage.info('已重置所有滑块');
+    }
+
+    function saveScene() {
+      const name = '场景 ' + (savedScenes.length + 1) + ' (' + new Date().toLocaleTimeString() + ')';
+      savedScenes.push({
+        name,
+        values: { ...sliderValues },
+        totalIndex: predictedTotalIndex.value.toFixed(4)
+      });
+      ElementPlus.ElMessage.success('场景已保存');
+    }
+
+    function loadScene(idx) {
+      const scene = savedScenes[idx];
+      if (!scene) return;
+      indicatorNames.forEach(name => { sliderValues[name] = scene.values[name]; });
+      nextTick(() => updatePredictRadar());
+      ElementPlus.ElMessage.success('已加载场景: ' + scene.name);
+    }
+
+    function deleteScene(idx) {
+      savedScenes.splice(idx, 1);
+      ElementPlus.ElMessage.info('场景已删除');
+    }
+
+    function exportReport() {
+      let report = '========================================\n';
+      report += '  民族三交指数 - 自定义设计报告\n';
+      report += '  生成时间: ' + new Date().toLocaleString() + '\n';
+      report += '========================================\n\n';
+      report += '【AHP权重】\n';
+      for (const [k, v] of Object.entries(ahpWeights)) {
+        report += '  ' + k + ': ' + v + '\n';
+      }
+      report += '\n【预测指标值】\n';
+      indicatorNames.forEach(name => {
+        report += '  ' + name + ': ' + sliderValues[name] + ' (权重: ' + ahpWeights[name] + ', 贡献: ' + (sliderValues[name] * ahpWeights[name]).toFixed(4) + ')\n';
+      });
+      report += '\n【维度得分】\n';
+      for (const dim of ['交往', '交流', '交融']) {
+        report += '  ' + dim + ': ' + calculateDimensionScore(sliderValues, dim).toFixed(4) + '\n';
+      }
+      report += '\n【预测结果】\n';
+      report += '  预测总指数: ' + predictedTotalIndex.value.toFixed(4) + '\n';
+      report += '  原始总指数(北京2015): ' + originalTotalIndex.value + '\n';
+      report += '  变化幅度: ' + (predictedTotalIndex.value - originalTotalIndex.value).toFixed(4) + '\n';
+
+      if (savedScenes.length) {
+        report += '\n【已保存场景】\n';
+        savedScenes.forEach((s, i) => {
+          report += '  ' + (i + 1) + '. ' + s.name + ' - 总指数: ' + s.totalIndex + '\n';
+        });
+      }
+
+      const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '三交指数报告_' + new Date().toISOString().slice(0, 10) + '.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      ElementPlus.ElMessage.success('报告已导出');
+    }
+
+    // ========== PREDICT RADAR ==========
+    let predictRadarInstance = null;
+    function initPredictRadar() {
+      const dom = document.getElementById('predictRadar');
+      if (!dom) return;
+      if (predictRadarInstance) predictRadarInstance.dispose();
+      predictRadarInstance = echarts.init(dom);
+      updatePredictRadar();
+      window.addEventListener('resize', () => { if (predictRadarInstance) predictRadarInstance.resize(); });
+    }
+
+    function updatePredictRadar() {
+      if (!predictRadarInstance) return;
+      const dimNames = ['交往', '交流', '交融'];
+      const originalData = dimNames.map(d => calculateDimensionScore(cities[0].data[2015], d));
+      const predictedData = dimNames.map(d => calculateDimensionScore(sliderValues, d));
+
+      predictRadarInstance.setOption({
+        tooltip: { backgroundColor: 'rgba(10,15,50,0.9)', borderColor: 'rgba(100,180,255,0.3)', textStyle: { color: '#e0e0e0' } },
+        legend: { data: ['原始', '预测'], textStyle: { color: '#e0e0e0' }, top: 0 },
+        radar: {
+          indicator: dimNames.map(d => ({ name: d, max: 1 })),
+          shape: 'polygon',
+          splitNumber: 4,
+          axisName: { color: '#90caf9', fontSize: 13 },
+          splitLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } },
+          splitArea: { areaStyle: { color: ['rgba(255,255,255,0.02)', 'rgba(255,255,255,0.04)'] } },
+          axisLine: { lineStyle: { color: 'rgba(255,255,255,0.15)' } }
+        },
+        series: [{
+          type: 'radar',
+          data: [
+            { value: originalData, name: '原始', areaStyle: { color: 'rgba(66,165,245,0.15)' }, lineStyle: { color: '#42a5f5', type: 'dashed' }, itemStyle: { color: '#42a5f5' } },
+            { value: predictedData, name: '预测', areaStyle: { color: 'rgba(255,183,77,0.2)' }, lineStyle: { color: '#ffb74d' }, itemStyle: { color: '#ffb74d' } }
+          ]
+        }]
+      });
+    }
+
+    // Watch slider changes to update radar
+    watch(sliderValues, () => {
+      nextTick(() => updatePredictRadar());
+    }, { deep: true });
+
+    // ========== MOUNT ==========
+    onMounted(() => {
+      nextTick(() => {
+        initMap();
+        initAhpChart();
+      });
+    });
+
+    return {
+      ahpWeights, dimensionMap, indicatorNames, cities,
+      currentPage, currentCity, HomeFilled, Edit, UploadFilled,
+      goHome, goCityDetail, goCustom,
+      cityData2005, cityData2015,
+      formatChange, getChangeClass, calculateTotalIndex, calculateDimensionScore, calculateChangeRate,
+      sliderValues, manualInputs, uploadedData, selectedYear, savedScenes,
+      predictedTotalIndex, originalTotalIndex,
+      applyUploadedData, applyManualInputs, handleFileUpload,
+      resetSliders, saveScene, loadScene, deleteScene, exportReport
+    };
+  }
+});
+
+// Register Element Plus
+app.use(ElementPlus);
+
+// Register all icons
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component);
+}
+
+app.mount('#app');
+</script>
+</body>
+</html>
